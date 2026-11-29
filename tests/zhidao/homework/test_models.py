@@ -1,5 +1,7 @@
 """知到作业数据模型测试"""
 
+from typing import Any
+
 import pytest
 
 from zhs.zhidao.homework.models import (
@@ -188,7 +190,7 @@ class TestHomeworkDetail:
         真机 doHomework 样例（"第二章单元测试"）：examBase.chapterId 为 null，
         触发 `Input should be a valid integer [type=int_type]`。
         """
-        data = {
+        data: dict[str, Any] = {
             "examBase": {
                 "id": "exam002",
                 "name": "第二章单元测试",
