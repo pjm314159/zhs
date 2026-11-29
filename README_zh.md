@@ -20,9 +20,7 @@ ZHS 是一个针对智慧树平台的自动学习工具，支持知到共享课�
 - **作业自动作答**：知到作业 + AI 课程作业，支持 LLM 答题与答案缓存
 - **AI 考试**：AI 课程考试自动答题，批量保存答案，心跳保活
 - **AI 解析**：调用智慧树 AI 解析接口获取题目解析（SSE 流式）
-- **多 LLM 后端**：默认使用智慧树内置 AI，也可配置 OpenAI 兼容接口（DeepSeek、MoonShot 等），**推荐使用自定义AI，默认的AI性能较低**
-- **PPT 转文本**：使用 python-pptx 本地提取 PPT 文本作为答题参考
-- **代理支持**：HTTP / HTTPS / SOCKS5
+- **多 LLM 后端**：默认使用智慧树内置 AI，也可配置 OpenAI 兼容接口（DeepSeek、MoonShot 等），**推荐使用自定义 AI，默认 AI 性能较低**
 
 > **关于验证码**：验证码自动求解默认关闭，需要手动采集 `fp`（见 [教程 2.4](docs/tutorial.md#24-验证码配置与-fp-采集)）。它依赖易盾当前算法，而验证码算法具有时效性，服务端升级后可能失效，因此**该功能可能不会长期支持**。失效时将 `[captcha] enabled` 改回 `false` 即可回到“遇验证码停止课程并提示人工处理”的旧行为。
 
@@ -43,9 +41,6 @@ ZHS 是一个针对智慧树平台的自动学习工具，支持知到共享课�
 | PPT 解析 | python-pptx                |
 | HTML 文本提取 | beautifulsoup4             |
 | 验证码识别 | OpenCV（滑块）+ OpenAI 兼容视觉模型（点选），纯 HTTP 无浏览器 |
-| 测试 | pytest + respx + freezegun |
-| Lint / Format | ruff                       |
-| 类型检查 | mypy strict                |
 
 ## 安装
 
@@ -53,22 +48,9 @@ ZHS 是一个针对智慧树平台的自动学习工具，支持知到共享课�
 
 - Python 3.13 或 3.14（暂不支持 3.15+：依赖的预编译轮子尚未齐备）
 - **最快开始**，使用`pip install zhs`,最推荐**用户**使用
-- 或者使用[uv](https://docs.astral.sh/uv/) 包管理器（开发推荐）
-  - 注意使用`uv`要使用`uv run zhs`command 或者直接进入环境使用
-- 或者直接使用打包好的.whl 直接使用 `pip install [version].whl` [**Release**](https://github.com/pjm314159/zhs/releases)
-
-### 步骤
-
-```bash
-# 克隆仓库
-git clone <repo-url>
-cd ZHS
-
-# 安装依赖（含开发依赖）
-uv sync --dev
-
-# 开发依赖写在 [dependency-groups] dev；没有 pip 的 `[dev]` extra
-```
+- 或者使用 [uv](https://docs.astral.sh/uv/) 包管理器
+  - 注意使用 `uv` 要使用 `uv run zhs` command 或者直接进入环境使用
+- 或者直接使用打包好的 .whl：`pip install [version].whl` [**Release**](https://github.com/pjm314159/zhs/releases)
 
 安装后 `zhs` 命令即可使用：
 
@@ -177,9 +159,7 @@ zhs homework --url "https://ai-smart-course-student-pro.zhihuishu.com/singleCour
 zhs homework
 ```
 
-> AI 课程 `learnPage` URL 含 `nodeUid`（知识点 ID）时走**直接模式**，只做该知识点作业；`knowledgeStudy` URL 走**扫描模式**全刷。
->
-> 作业模式默认跳过 `freeExam=1`（免考）知识点，这类知识点不计入掌握度考核；如需仍对它们做作业，在 `[homework]` 中设置 `skip_ai_free_exam = false`。`play` 模式不受影响。
+> **注意**：作业模式默认跳过免考知识点，这类知识点不计入掌握度考核；如需仍对它们做作业，在 `[homework]` 中设置 `skip_ai_free_exam = false`。
 
 ### 6. AI 课程考试
 
@@ -197,7 +177,7 @@ zhs exam --url "https://ai-smart-course-student-pro.zhihuishu.com/testDetail/cou
 zhs exam --type ai
 ```
 
-> **想考高分？** 建议先用 `zhs homework` 把该课程的平时作业全部做完：答对的题目与答案会写入本地答案缓存（`~/.zhs/cache/questions_bank.db`），考试遇到相同题目时可直接命中缓存作答。覆盖面最大的方式是启用外部题库：将 `[question_bank]` 的 `enabled` 设为 `true` 并填写 `token`（到 [tk.enncy.cn](https://tk.enncy.cn) 个人中心获取），`scopes` 包含 `zhidao_exam` / `ai_exam` 即可在考试中查询，命中率明显高于仅靠作业缓存。
+> **想考高分？** 建议先用 `zhs homework` 把该课程的平时作业全部做完：答对的题目与答案会写入本地答案缓存（`~/.zhs/cache/questions_bank.db`），考试遇到相同题目时可直接命中缓存作答。覆盖面最大的方式是启用外部题库（配置方式见[教程](docs/tutorial.md)），命中率明显高于仅靠作业缓存。
 
 ## CLI 命令一览
 
@@ -279,10 +259,6 @@ save_challenge_dir = ""  # 非空时落盘验证码素材，仅排查用
 
 > **AI 答题**：**AI 智慧课程**默认使用智慧树内置 AI，无需任何 API Key，**前提是你有 AI 智慧课程**。内置 AI 性能低下，建议使用自定义的：将 `use_builtin_ai = false` 并填写 `api_key` 与 `base_url`。该 `api_key` 并非只服务知到作业/考试：`use_builtin_ai = false` 时 AI 智慧课程也用它；而**知到作业 / 知到考试没有内置 AI 可用，必须配置 `api_key`**。
 
-> **流式超时**：`stream_timeout` 限制整个流的总时长，`stream_idle_timeout` 限制相邻 chunk 的空闲等待（也就是首包最长等待）。`stream_timeout` 不得小于 `stream_idle_timeout`，否则加载配置时直接报错。两项只作用于 OpenAI 兼容接口；智慧树内置 AI 走另一套 SSE 端点。
->
-> **登录态判定**：Cookie 从 `~/.zhs/cookies.json` 本地恢复；启动时先用 CAS 票据换取 `onlineservice-api` 会话，再调用 `getLoginUserInfo`，只有响应中能取到用户信息才算登录有效。会话过期与接口不可用会分别给出不同提示。
-
 > **验证码**：`[captcha]` 是可选能力，**默认关闭**。启用后账号密码登录必须依赖它，知到视频/作业遇到风控会自动求解并上报 validate，通过后重试一次；全程纯 HTTP（OpenCV + 视觉模型），**不使用 Playwright 等浏览器环境**。由于验证码算法具有时效性，该能力可能随易盾升级失效、**不承诺长期支持**；失效时改回 `enabled = false`，程序会按原逻辑停止并提示人工处理。
 
 ## 数据目录
@@ -296,58 +272,13 @@ save_challenge_dir = ""  # 非空时落盘验证码素材，仅排查用
 | `execution.json` | `zhs fetch` 生成的课程列表 |
 | `qrcode.png` | 登录二维码图片 |
 | `logs/` | 日志目录（10 MB 轮转，保留 7 天，zip 压缩） |
-| `cache/` | 答案缓存目录（SQLite 数据库，见下） |
+| `cache/` | 答案缓存目录（SQLite 数据库） |
 
-### 缓存存储
+答案缓存统一存储于 SQLite 数据库 `~/.zhs/cache/questions_bank.db`，可通过 `zhs cache export -c COURSE_ID` 导出为人类可读 JSON 分享，`zhs cache import PATH` 导入。
 
-答案缓存统一存储于 SQLite 数据库 `~/.zhs/cache/questions_bank.db`，包含两张表：
+## 贡献
 
-| 表 | 说明 |
-|------|------|
-| `zhidao_questions` | 知到作业答案缓存（双键 eid + question_id，含对错标记、AI 解析） |
-| `ai_questions` | AI 作业/考试答案缓存（单键 question_id，HomeworkCtx 与 ExamCtx 共用） |
-
-可通过 `zhs cache export -c COURSE_ID` 导出为人类可读 JSON 分享，`zhs cache import PATH` 导入。
-旧版 JSON 缓存可通过 `scripts/migrate_cache.py` 迁移到 SQLite。
-
-
-## 开发
-
-### 贡献 / Git 规范
-
-提交前请先读 [docs/GIT.md](docs/GIT.md)：分支命名、Conventional Commits、PR base 与模板、发布流程都在里面。`docs/linter.md` 只负责代码风格与 Linter 规则。
-
-### 开发流程
-
-本项目采用 TDD（测试驱动开发）流程，每个模块严格遵循 Red → Green → Refactor 循环。详见 [docs/test.md](docs/test.md) 。
-
-### 质量检查
-
-```bash
-# 运行全部测试
-uv run pytest
-
-# Lint 检查
-uv run ruff check src/ tests/
-
-# 格式化检查
-uv run ruff format --check src/ tests/
-
-# 类型检查
-uv run mypy src/ tests/
-```
-
-### 文档
-
-| 文档 | 用途 |
-|------|------|
-| [docs/GIT.md](docs/GIT.md) | Git / 分支 / 提交 / PR / 发布规范 |
-| [docs/spec.md](docs/spec.md) | 功能规格、API 端点、数据结构 |
-| [docs/design.md](docs/design.md) | 模块级设计、类签名、流程图 |
-| [docs/tutorial.md](docs/tutorial.md) | 使用教程 |
-| [docs/test.md](docs/test.md) | 测试策略与用例 |
-| [docs/linter.md](docs/linter.md) | 代码规范 |
-| [docs/log.md](docs/log.md) | 开发日志（历史快照） |
+贡献流程、环境准备、本地质量门禁、接口文档要求与 PR 规范统一见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## About
 本项目是使用python开发，我尽量完善代码的注释和写好文档，
