@@ -182,6 +182,31 @@ class TestHomeworkDetail:
         assert len(detail.exam_base.work_exam_parts) == 1
         assert len(detail.exam_base.work_exam_parts[0].question_dtos) == 1
 
+    def test_api_null_exam_base_fields_fall_back_to_defaults(self) -> None:
+        """examBase 显式返回 null 的字段不应导致整个作业处理失败
+
+        真机 doHomework 样例（"第二章单元测试"）：examBase.chapterId 为 null，
+        触发 `Input should be a valid integer [type=int_type]`。
+        """
+        data = {
+            "examBase": {
+                "id": "exam002",
+                "name": "第二章单元测试",
+                "courseName": "示例课程",
+                "toChapter": None,
+                "problemNum": None,
+                "totalScore": "10",
+                "chapterId": None,
+                "workExamParts": [],
+            },
+            "score": None,
+            "state": 1,
+        }
+        detail = HomeworkDetail.model_validate(data)
+        assert detail.exam_base.chapter_id == 0
+        assert detail.exam_base.problem_num == 0
+        assert detail.exam_base.to_chapter == ""
+
 
 class TestHomeworkAnswerInfo:
     """答案信息测试"""

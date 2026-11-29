@@ -149,6 +149,16 @@ class HomeworkExamBase(BaseModel):
         """
         return v if v is not None else ""
 
+    @field_validator("problem_num", "chapter_id", mode="before")
+    @classmethod
+    def _coerce_null_int_to_zero(cls, v: Any) -> Any:
+        """doHomework 对部分试卷显式返回 chapterId: null
+
+        pydantic 的字段默认值只在字段缺失时生效，显式 null 会触发 int_type
+        校验错误，导致整个作业处理失败，此处回落为 0。
+        """
+        return 0 if v is None else v
+
 
 class HomeworkDetail(BaseModel):
     """doHomework/lookHomework 返回"""
