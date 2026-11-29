@@ -45,9 +45,6 @@ ZHS is an auto-learning tool for the Zhihuishu platform, supporting three types 
 | PPT Parsing | python-pptx |
 | HTML Text Extraction | beautifulsoup4 |
 | Captcha Solving | OpenCV (slider) + OpenAI-compatible vision model (click), pure HTTP, no browser |
-| Testing | pytest + respx + freezegun |
-| Lint / Format | ruff |
-| Type Checking | mypy strict |
 
 ## Installation
 
@@ -55,22 +52,9 @@ ZHS is an auto-learning tool for the Zhihuishu platform, supporting three types 
 
 - Python 3.13 or 3.14 (3.15+ is not supported yet — the binary wheels of its dependencies are not available)
 - **Quickest start**: install with `pip install zhs` — most recommended for **users**
-- Or use the [uv](https://docs.astral.sh/uv/) package manager (recommended for development)
+- Or use the [uv](https://docs.astral.sh/uv/) package manager
   - Note: When using `uv`, run with `uv run zhs` command or enter the environment directly
 - Or use the pre-built .whl file: `pip install [version].whl` [**Release**](https://github.com/pjm314159/zhs/releases)
-
-### Steps
-
-```bash
-# Clone the repository
-git clone <repo-url>
-cd ZHS
-
-# Install dependencies (including dev dependencies)
-uv sync --dev
-
-# Dev dependencies live in [dependency-groups] dev; there is no pip `[dev]` extra
-```
 
 After installation, the `zhs` command is ready to use:
 
@@ -281,10 +265,6 @@ save_challenge_dir = ""  # Non-empty: save captcha material for debugging
 
 > **AI Answering**: For **AI smart courses**, the built-in Zhihuishu AI is used by default (no API key required). **Prerequisite: an AI smart course must exist**. The built-in AI performs poorly; a custom LLM is recommended — set `use_builtin_ai = false` and fill in `api_key` and `base_url`. The API key is not limited to that case: AI smart courses also use it when `use_builtin_ai = false`, while **Zhidao homework/exam have no built-in AI and require `api_key`**.
 
-> **Stream timeouts**: `stream_timeout` bounds the whole stream, while `stream_idle_timeout` bounds the wait between chunks (and therefore the first token). `stream_timeout` must not be smaller than `stream_idle_timeout`; an invalid pair fails at config load. Both apply only to OpenAI-compatible providers — the built-in Zhihuishu AI uses a separate SSE endpoint.
->
-> **Login state**: cookies are restored locally from `~/.zhs/cookies.json`. At startup the CLI exchanges the CAS ticket for an `onlineservice-api` session and then calls `getLoginUserInfo`; only a response containing user info counts as logged in. An expired session and an unreachable endpoint produce different messages.
-
 > **Captcha**: `[captcha]` is optional and **disabled by default**. When enabled, account/password login requires it, and Zhidao videos/homework automatically solve risk-control captchas and report `validate`, retrying once on success. It is pure HTTP (OpenCV + vision model) and **does not use Playwright or any browser environment**. Because captcha algorithms are time-sensitive, this capability may break after Yidun upgrades and is **not promised long-term**; set `enabled = false` to fall back to stopping and requesting manual verification.
 
 ## Data Directory
@@ -312,43 +292,9 @@ Answer cache is stored in SQLite database `~/.zhs/cache/questions_bank.db`, cont
 Export to human-readable JSON for sharing with `zhs cache export -c COURSE_ID`, import with `zhs cache import PATH`.
 Legacy JSON cache can be migrated to SQLite using `scripts/migrate_cache.py`.
 
-## Development
+## Contributing
 
-### Contributing / Git Workflow
-
-Read [docs/GIT.md](docs/GIT.md) before contributing: branch naming, Conventional Commits, PR base/template and release flow all live there. `docs/linter.md` covers code style only.
-
-### Development Workflow
-
-This project follows TDD (Test-Driven Development) workflow, strictly adhering to the Red → Green → Refactor cycle for each module. See [docs/test.md](docs/test.md) for details.
-
-### Quality Checks
-
-```bash
-# Run all tests
-uv run pytest
-
-# Lint check
-uv run ruff check src/ tests/
-
-# Format check
-uv run ruff format --check src/ tests/
-
-# Type check
-uv run mypy src/ tests/
-```
-
-### Documentation
-
-| Document | Purpose |
-|----------|---------|
-| [docs/GIT.md](docs/GIT.md) | Git workflow: branches, commits, PRs, releases |
-| [docs/spec.md](docs/spec.md) | Feature specifications, API endpoints, data structures |
-| [docs/design.md](docs/design.md) | Module-level design, class signatures, flowcharts |
-| [docs/tutorial.md](docs/tutorial.md) | User tutorial |
-| [docs/test.md](docs/test.md) | Testing strategy and cases |
-| [docs/linter.md](docs/linter.md) | Code standards |
-| [docs/log.md](docs/log.md) | Development log (historical snapshots) |
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow, environment setup, local quality gates, API documentation requirements and PR rules.
 
 ## About
 This project is developed using Python. I strive to improve code comments and documentation to facilitate community development.

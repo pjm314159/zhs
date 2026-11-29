@@ -43,9 +43,6 @@ ZHS 是一个针对智慧树平台的自动学习工具，支持知到共享课�
 | PPT 解析 | python-pptx                |
 | HTML 文本提取 | beautifulsoup4             |
 | 验证码识别 | OpenCV（滑块）+ OpenAI 兼容视觉模型（点选），纯 HTTP 无浏览器 |
-| 测试 | pytest + respx + freezegun |
-| Lint / Format | ruff                       |
-| 类型检查 | mypy strict                |
 
 ## 安装
 
@@ -53,22 +50,9 @@ ZHS 是一个针对智慧树平台的自动学习工具，支持知到共享课�
 
 - Python 3.13 或 3.14（暂不支持 3.15+：依赖的预编译轮子尚未齐备）
 - **最快开始**，使用`pip install zhs`,最推荐**用户**使用
-- 或者使用[uv](https://docs.astral.sh/uv/) 包管理器（开发推荐）
-  - 注意使用`uv`要使用`uv run zhs`command 或者直接进入环境使用
-- 或者直接使用打包好的.whl 直接使用 `pip install [version].whl` [**Release**](https://github.com/pjm314159/zhs/releases)
-
-### 步骤
-
-```bash
-# 克隆仓库
-git clone <repo-url>
-cd ZHS
-
-# 安装依赖（含开发依赖）
-uv sync --dev
-
-# 开发依赖写在 [dependency-groups] dev；没有 pip 的 `[dev]` extra
-```
+- 或者使用 [uv](https://docs.astral.sh/uv/) 包管理器
+  - 注意使用 `uv` 要使用 `uv run zhs` command 或者直接进入环境使用
+- 或者直接使用打包好的 .whl：`pip install [version].whl` [**Release**](https://github.com/pjm314159/zhs/releases)
 
 安装后 `zhs` 命令即可使用：
 
@@ -279,10 +263,6 @@ save_challenge_dir = ""  # 非空时落盘验证码素材，仅排查用
 
 > **AI 答题**：**AI 智慧课程**默认使用智慧树内置 AI，无需任何 API Key，**前提是你有 AI 智慧课程**。内置 AI 性能低下，建议使用自定义的：将 `use_builtin_ai = false` 并填写 `api_key` 与 `base_url`。该 `api_key` 并非只服务知到作业/考试：`use_builtin_ai = false` 时 AI 智慧课程也用它；而**知到作业 / 知到考试没有内置 AI 可用，必须配置 `api_key`**。
 
-> **流式超时**：`stream_timeout` 限制整个流的总时长，`stream_idle_timeout` 限制相邻 chunk 的空闲等待（也就是首包最长等待）。`stream_timeout` 不得小于 `stream_idle_timeout`，否则加载配置时直接报错。两项只作用于 OpenAI 兼容接口；智慧树内置 AI 走另一套 SSE 端点。
->
-> **登录态判定**：Cookie 从 `~/.zhs/cookies.json` 本地恢复；启动时先用 CAS 票据换取 `onlineservice-api` 会话，再调用 `getLoginUserInfo`，只有响应中能取到用户信息才算登录有效。会话过期与接口不可用会分别给出不同提示。
-
 > **验证码**：`[captcha]` 是可选能力，**默认关闭**。启用后账号密码登录必须依赖它，知到视频/作业遇到风控会自动求解并上报 validate，通过后重试一次；全程纯 HTTP（OpenCV + 视觉模型），**不使用 Playwright 等浏览器环境**。由于验证码算法具有时效性，该能力可能随易盾升级失效、**不承诺长期支持**；失效时改回 `enabled = false`，程序会按原逻辑停止并提示人工处理。
 
 ## 数据目录
@@ -311,43 +291,9 @@ save_challenge_dir = ""  # 非空时落盘验证码素材，仅排查用
 旧版 JSON 缓存可通过 `scripts/migrate_cache.py` 迁移到 SQLite。
 
 
-## 开发
+## 贡献
 
-### 贡献 / Git 规范
-
-提交前请先读 [docs/GIT.md](docs/GIT.md)：分支命名、Conventional Commits、PR base 与模板、发布流程都在里面。`docs/linter.md` 只负责代码风格与 Linter 规则。
-
-### 开发流程
-
-本项目采用 TDD（测试驱动开发）流程，每个模块严格遵循 Red → Green → Refactor 循环。详见 [docs/test.md](docs/test.md) 。
-
-### 质量检查
-
-```bash
-# 运行全部测试
-uv run pytest
-
-# Lint 检查
-uv run ruff check src/ tests/
-
-# 格式化检查
-uv run ruff format --check src/ tests/
-
-# 类型检查
-uv run mypy src/ tests/
-```
-
-### 文档
-
-| 文档 | 用途 |
-|------|------|
-| [docs/GIT.md](docs/GIT.md) | Git / 分支 / 提交 / PR / 发布规范 |
-| [docs/spec.md](docs/spec.md) | 功能规格、API 端点、数据结构 |
-| [docs/design.md](docs/design.md) | 模块级设计、类签名、流程图 |
-| [docs/tutorial.md](docs/tutorial.md) | 使用教程 |
-| [docs/test.md](docs/test.md) | 测试策略与用例 |
-| [docs/linter.md](docs/linter.md) | 代码规范 |
-| [docs/log.md](docs/log.md) | 开发日志（历史快照） |
+贡献流程、环境准备、本地质量门禁、接口文档要求与 PR 规范统一见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## About
 本项目是使用python开发，我尽量完善代码的注释和写好文档，
