@@ -20,9 +20,7 @@ ZHS 是一个针对智慧树平台的自动学习工具，支持知到共享课�
 - **作业自动作答**：知到作业 + AI 课程作业，支持 LLM 答题与答案缓存
 - **AI 考试**：AI 课程考试自动答题，批量保存答案，心跳保活
 - **AI 解析**：调用智慧树 AI 解析接口获取题目解析（SSE 流式）
-- **多 LLM 后端**：默认使用智慧树内置 AI，也可配置 OpenAI 兼容接口（DeepSeek、MoonShot 等），**推荐使用自定义AI，默认的AI性能较低**
-- **PPT 转文本**：使用 python-pptx 本地提取 PPT 文本作为答题参考
-- **代理支持**：HTTP / HTTPS / SOCKS5
+- **多 LLM 后端**：默认使用智慧树内置 AI，也可配置 OpenAI 兼容接口（DeepSeek、MoonShot 等），**推荐使用自定义 AI，默认 AI 性能较低**
 
 > **关于验证码**：验证码自动求解默认关闭，需要手动采集 `fp`（见 [教程 2.4](docs/tutorial.md#24-验证码配置与-fp-采集)）。它依赖易盾当前算法，而验证码算法具有时效性，服务端升级后可能失效，因此**该功能可能不会长期支持**。失效时将 `[captcha] enabled` 改回 `false` 即可回到“遇验证码停止课程并提示人工处理”的旧行为。
 
@@ -161,9 +159,7 @@ zhs homework --url "https://ai-smart-course-student-pro.zhihuishu.com/singleCour
 zhs homework
 ```
 
-> AI 课程 `learnPage` URL 含 `nodeUid`（知识点 ID）时走**直接模式**，只做该知识点作业；`knowledgeStudy` URL 走**扫描模式**全刷。
->
-> 作业模式默认跳过 `freeExam=1`（免考）知识点，这类知识点不计入掌握度考核；如需仍对它们做作业，在 `[homework]` 中设置 `skip_ai_free_exam = false`。`play` 模式不受影响。
+> **注意**：作业模式默认跳过免考知识点，这类知识点不计入掌握度考核；如需仍对它们做作业，在 `[homework]` 中设置 `skip_ai_free_exam = false`。
 
 ### 6. AI 课程考试
 
@@ -181,7 +177,7 @@ zhs exam --url "https://ai-smart-course-student-pro.zhihuishu.com/testDetail/cou
 zhs exam --type ai
 ```
 
-> **想考高分？** 建议先用 `zhs homework` 把该课程的平时作业全部做完：答对的题目与答案会写入本地答案缓存（`~/.zhs/cache/questions_bank.db`），考试遇到相同题目时可直接命中缓存作答。覆盖面最大的方式是启用外部题库：将 `[question_bank]` 的 `enabled` 设为 `true` 并填写 `token`（到 [tk.enncy.cn](https://tk.enncy.cn) 个人中心获取），`scopes` 包含 `zhidao_exam` / `ai_exam` 即可在考试中查询，命中率明显高于仅靠作业缓存。
+> **想考高分？** 建议先用 `zhs homework` 把该课程的平时作业全部做完：答对的题目与答案会写入本地答案缓存（`~/.zhs/cache/questions_bank.db`），考试遇到相同题目时可直接命中缓存作答。覆盖面最大的方式是启用外部题库（配置方式见[教程](docs/tutorial.md)），命中率明显高于仅靠作业缓存。
 
 ## CLI 命令一览
 
@@ -276,20 +272,9 @@ save_challenge_dir = ""  # 非空时落盘验证码素材，仅排查用
 | `execution.json` | `zhs fetch` 生成的课程列表 |
 | `qrcode.png` | 登录二维码图片 |
 | `logs/` | 日志目录（10 MB 轮转，保留 7 天，zip 压缩） |
-| `cache/` | 答案缓存目录（SQLite 数据库，见下） |
+| `cache/` | 答案缓存目录（SQLite 数据库） |
 
-### 缓存存储
-
-答案缓存统一存储于 SQLite 数据库 `~/.zhs/cache/questions_bank.db`，包含两张表：
-
-| 表 | 说明 |
-|------|------|
-| `zhidao_questions` | 知到作业答案缓存（双键 eid + question_id，含对错标记、AI 解析） |
-| `ai_questions` | AI 作业/考试答案缓存（单键 question_id，HomeworkCtx 与 ExamCtx 共用） |
-
-可通过 `zhs cache export -c COURSE_ID` 导出为人类可读 JSON 分享，`zhs cache import PATH` 导入。
-旧版 JSON 缓存可通过 `scripts/migrate_cache.py` 迁移到 SQLite。
-
+答案缓存统一存储于 SQLite 数据库 `~/.zhs/cache/questions_bank.db`，可通过 `zhs cache export -c COURSE_ID` 导出为人类可读 JSON 分享，`zhs cache import PATH` 导入。
 
 ## 贡献
 
