@@ -219,6 +219,18 @@ class TestResourceDetail:
         rd = ResourceDetail.model_validate(data)
         assert rd.resources_file_id == 0
 
+    def test_none_url_normalized(self) -> None:
+        """resourcesUrl 为 null 时归一为空字符串"""
+        data = {
+            "resourcesUid": 104,
+            "resourcesName": "文本2",
+            "resourcesType": 2,
+            "resourcesDistributeType": 1,
+            "resourcesUrl": None,
+        }
+        rd = ResourceDetail.model_validate(data)
+        assert rd.resources_url == ""
+
     def test_zero_file_id_preserved(self) -> None:
         """已是 0 时保持不变"""
         data = {
