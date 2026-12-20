@@ -83,6 +83,12 @@ class ResourceDetail(BaseModel):
     resources_file_id: int = Field(default=0, alias="resourcesFileId")
     resources_sync_type: int = Field(default=1, alias="resourcesSyncType")
 
+    @field_validator("resources_url", mode="before")
+    @classmethod
+    def _normalize_null_url(cls, value: object) -> object:
+        """接口偶发下发 resourcesUrl=null，归一为空串以免整批知识点资源解析失败"""
+        return "" if value is None else value
+
     @field_validator("resources_file_id", mode="before")
     @classmethod
     def _normalize_empty_file_id(cls, value: object) -> object:
