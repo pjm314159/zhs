@@ -41,8 +41,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 与 pyproject.toml 的 requires-python 区间保持一致
-        python-version: ["3.13", "3.14"]
+        # 支持 3.13 - 3.15，CI 只跑两端
+        python-version: ["3.13", "3.15"]
     steps:
       - uses: actions/checkout@v4
 
@@ -67,7 +67,7 @@ jobs:
 
   # ── 聚合门禁 ──────────────────────────────────────────────────
   # 分支规则集只能引用固定名称的必需检查，而 matrix 展开后名字会带版本后缀
-  # （Tests & Coverage (py3.13) / (py3.14)）。此 job 名称固定、汇总 matrix 结果，
+  # （Tests & Coverage (py3.13) / (py3.15)）。此 job 名称固定、汇总 matrix 结果，
   # 以后增删 python-version 都无需改 ruleset。
   tests-gate:
     name: Tests & Coverage
@@ -84,15 +84,15 @@ jobs:
   # ── PyPI 用户路径 ─────────────────────────────────────────────
   # 模拟真实用户：把打好的 wheel 装进干净环境，依赖从 PyPI 全新解析
   user-install:
-    name: Install From PyPI (py3.14)
+    name: Install From PyPI (py3.15)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
-      # 取允许区间的上界：新版 Python / 新版依赖缺预编译轮子会最先在这里暴露
+      # 最新支持的 Python 版本
       - uses: astral-sh/setup-uv@v4
         with:
-          python-version: "3.14"
+          python-version: "3.15"
 
       - name: Build wheel
         run: uv build
