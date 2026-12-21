@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.1] - 2026-12-21
+
+### Features
+
+- Support Python 3.15
+
+### Bug Fixes
+
+- **homework**: ExamBase 数字字段为 null 时回落默认值
+- **ai**: Normalize null resourcesUrl to empty string in ResourceDetail
+
+### Documentation
+
+- 新增贡献指南
+- 精简 README 开发说明
+- 精简 README 并优化段落衔接
+
+### Testing
+
+- **homework**: 回归用例的 data 补充类型注解
+- **ai**: Cover null resourcesUrl normalization in ResourceDetail
+
 ## [0.2.0] - 2026-11-25
 
 ### Features
