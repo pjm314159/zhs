@@ -1739,7 +1739,7 @@ uv run pytest --cov=zhs --cov-report=html
 
 实际配置见 `.github/workflows/ci.yml`（仓库中**不存在** `test.yml`）：
 
-- Python 3.13 / 3.14 矩阵，依赖用 `uv sync --dev` 安装
+- 测试矩阵为 Python 3.13 / 3.15（支持 3.13 - 3.15），依赖用 `uv sync --dev` 安装
 - 四项检查：`uv run ruff check src/ tests/`、`uv run ruff format --check src/ tests/`、`uv run mypy src/ tests/`、`uv run pytest`
 - `tests-gate` 门禁汇总结果；`user-install` 用构建出的 wheel 做安装冒烟
 - 集成测试默认跳过：`pyproject.toml` 的 `addopts = "-m 'not integration'"`；需真实 API + 扫码登录时单独跑 `uv run pytest -m integration tests/integration/`

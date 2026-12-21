@@ -56,7 +56,7 @@ uv run pytest                           # 测试（默认跳过 integration）
 uv run pytest -m integration tests/integration/
 ```
 
-CI 会在 Python 3.13 / 3.14 矩阵上执行同样的检查；PR 必须全绿才能合并。
+CI 会在 Python 3.13 / 3.15 矩阵上执行同样的检查（支持 3.13 - 3.15）；PR 必须全绿才能合并。
 
 ## 5. 代码约定（摘要）
 

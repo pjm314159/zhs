@@ -123,7 +123,7 @@ uv run pytest
 uv run pytest -m integration tests/integration/
 ```
 
-CI 实际执行 `.github/workflows/ci.yml`：Python 3.13 / 3.14 矩阵、四项检查、`tests-gate` 门禁和 wheel 安装冒烟（`user-install`）。
+CI 实际执行 `.github/workflows/ci.yml`：测试矩阵为 Python 3.13 / 3.15（支持 3.13 - 3.15）、四项检查、`tests-gate` 门禁和 wheel 安装冒烟（`user-install`）。
 
 ---
 

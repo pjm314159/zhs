@@ -652,7 +652,7 @@ uv run mypy src/ tests/                 # 0 errors
 uv run pytest                           # all green（默认跳过 integration 标记）
 ```
 
-CI 实际执行 `.github/workflows/ci.yml`：Python 3.13 / 3.14 矩阵、`uv sync --dev`、四项检查、`tests-gate` 门禁，以及 wheel 安装冒烟（`user-install`）。
+CI 实际执行 `.github/workflows/ci.yml`：测试矩阵为 Python 3.13 / 3.15（支持 3.13 - 3.15）、`uv sync --dev`、四项检查、`tests-gate` 门禁，以及 wheel 安装冒烟（`user-install`）。
 
 完整命令（含集成测试，需真实 API + 扫码登录）：
 
