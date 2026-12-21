@@ -924,7 +924,7 @@ class CaptchaSolution:
 [project]
 name = "zhs"
 version = "0.1.4.3"
-requires-python = ">=3.13,<3.15"
+requires-python = ">=3.13,<3.16"
 dependencies = [
     "httpx>=0.28",
     "pydantic>=2.10",
